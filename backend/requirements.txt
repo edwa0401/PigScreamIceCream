@@ -15,3 +15,14 @@ fastapi
 
 # Uvicorn - ASGI server for running FastAPI
 uvicorn[standard]
+
+
+# SQLAlchemy - Python SQL toolkit and ORM used to manage PostgreSQL database connections and execute SQL queries
+sqlalchemy
+
+# Psycopg - PostgreSQL database adapter used by SQLAlchemy to communicate with PostgreSQL
+psycopg[binary]
+
+# Python-dotenv - Loads environment variables from the .env file, including the database connection URL
+python-dotenv
+
