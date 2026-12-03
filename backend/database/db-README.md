@@ -100,7 +100,7 @@ backend/
 
 ### 1. Build the database — `schema.sql`
 
-**Windows (PowerShell or VS Code PowerShell terminal):**
+**Windows (PowerShell):**
 
 ```powershell
 & "C:\Program Files\PostgreSQL\18\bin\psql.exe" -h localhost -U postgres -d postgres -v ON_ERROR_STOP=1 -f backend/database/schema.sql
@@ -108,7 +108,7 @@ backend/
 
 Enter your PostgreSQL password when prompted. This command **deletes and recreates** our project database.
 
-**Linux (Fedora / Ubuntu / Debian):**
+**Linux:**
 
 ```bash
 sudo -u postgres psql -d postgres -v ON_ERROR_STOP=1 < backend/database/schema.sql
@@ -140,4 +140,4 @@ Right-click **flavors → View/Edit Data → All Rows**. You should see the 20 f
 
 That's it. We use `psql` for this initial setup; **FastAPI and SQLAlchemy will connect to the database afterward**. They don't need to run these scripts.
 
-*If you later want to rebuild the database, close any pgAdmin connections to it and rerun `schema.sql`, followed by `seed.sql`.*
+*If we later want to rebuild the database, close any pgAdmin connections to it and rerun `schema.sql`, followed by `seed.sql`.*

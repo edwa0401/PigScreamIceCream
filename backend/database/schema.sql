@@ -1,5 +1,7 @@
 --! ATTENTION!!! DESTRUCTIVE COMMAND
--- must be run with psql in the terminal
+-- must be run with psql in the terminal using:
+-- sudo -u postgres psql -d postgres -v ON_ERROR_STOP=1 < backend/database/schema.sql
+
 
 \set ON_ERROR_STOP on
 
@@ -20,10 +22,13 @@ BEGIN;
 
 CREATE TABLE public.customer_info (
     customer_id INTEGER GENERATED ALWAYS AS IDENTITY,
+
+    -- customer_name is an alias that is only used in a greeting on the website when logged in
     customer_name VARCHAR(50) NOT NULL,
 --    first_name VARCHAR(50) NOT NULL,
 --    last_name VARCHAR(50) NOT NULL,
     email VARCHAR(150) NOT NULL,
+    
     -- optional until actual customer authentication is implemented... hashing... maybe use bcrypt
     password_hash VARCHAR(255),
     registration_date DATE NOT NULL DEFAULT CURRENT_DATE,

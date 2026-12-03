@@ -1,6 +1,7 @@
--- Cloud 9 starting data: inserts only missing categories and flavors
--- Safe to rerun: ON CONFLICT DO NOTHING preserves existing rows and inventory
--- Run with psql after schema.sql (or against an existing compatible database)
+-- PSIC starting data: inserts only missing categories and flavors
+-- safe to rerun: ON CONFLICT DO NOTHING preserves existing rows and inventory without overwriting it
+-- run with psql after schema.sql using:
+-- sudo -u postgres psql -d postgres -v ON_ERROR_STOP=1 < backend/database/seed.sql
 \set ON_ERROR_STOP on
 \connect pigs_scream_ice_cream
 
@@ -67,11 +68,51 @@ JOIN public.categories AS c ON c.category_name = src.category_name
 WHERE TRUE
 ON CONFLICT (flavor_id) DO NOTHING;
 
-COMMIT;
+-- ============================================================================
+-- TESTUSER  + 2 SAMPLE ORDERS
+-- these are just for testing our customer and order tables
+-- login isn't implemented yet, so this account cannot log in through the app
+-- Test name: testuser | Test password: password123!
+-- the password is saved as a bcrypt hash, not plain text; which is what we will use to store passwords
+-- ============================================================================
 
-SELECT COUNT(*) AS category_count FROM public.categories;
-SELECT COUNT(*) AS flavor_count FROM public.flavors;
-SELECT flavor_id, flavor_name, calories, fat_grams, sugar_grams,
-       price, stock_quantity, availability_status
-FROM public.flavors
-ORDER BY flavor_id;
+INSERT INTO public.customer_info (customer_name, email, password_hash)
+VALUES ('testuser', 'testuser@example.com', '$2b$12$kHCD2YQAZkZxXSRd3TtZmOyi88xBoC44aejx.vLGJJNBd8kcbs3uq')
+ON CONFLICT DO NOTHING;
+
+-- only adds the example orders if testuser has no orders yet
+-- this prevents duplicate orders if we run seed.sql again
+DO $$
+DECLARE
+    test_customer_id INTEGER;
+    new_order_id BIGINT;
+BEGIN
+    SELECT customer_id INTO test_customer_id
+    FROM public.customer_info
+    WHERE LOWER(email) = 'testuser@example.com';
+
+    IF test_customer_id IS NOT NULL AND NOT EXISTS (
+        SELECT 1 FROM public.orders
+        WHERE customer_id = test_customer_id
+    ) THEN
+        -- Order 1: one scoop of Vanilla Dream
+        INSERT INTO public.orders (customer_id, order_date)
+        VALUES (test_customer_id, CURRENT_TIMESTAMP - INTERVAL '2 days')
+        RETURNING order_id INTO new_order_id;
+
+        INSERT INTO public.order_items (order_id, flavor_id, quantity)
+        VALUES (new_order_id, 'PS-001', 1);
+
+        -- Order 2: two different flavors, three scoops total
+        INSERT INTO public.orders (customer_id, order_date)
+        VALUES (test_customer_id, CURRENT_TIMESTAMP - INTERVAL '1 day')
+        RETURNING order_id INTO new_order_id;
+
+        INSERT INTO public.order_items (order_id, flavor_id, quantity)
+        VALUES
+            (new_order_id, 'PS-002', 2),
+            (new_order_id, 'PS-003', 1);
+    END IF;
+END $$;
+
+COMMIT;
