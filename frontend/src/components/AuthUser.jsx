@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import logo from '../assets/logo.png'
 import Modal from './Modal.jsx'
-import { registerCustomer } from '../services/authApi.js'
+import { loginCustomer, registerCustomer } from '../services/authApi.js'
 
-//TODO Log In is UI only — nothing is submitted or authenticated yet.
-//TODO Sign Up validates locally, then calls registerCustomer(), which is a placeholder
-//TODO until the backend registration endpoint exists (see services/authApi.js).
-const AuthUser = ({ onClose }) => {
+//TODO Log In and Sign Up validate locally, then call loginCustomer() / registerCustomer().
+//TODO Both are placeholders that throw until the backend endpoints exist (see services/authApi.js),
+//TODO so their "not available yet" messages show in the form notice.
+const AuthUser = ({ onClose, onLoginSuccess }) => {
     const [mode, setMode] = useState('login')
     const [notice, setNotice] = useState('')
 
@@ -34,19 +34,50 @@ const AuthUser = ({ onClose }) => {
         // confirmPassword is frontend-only and is never sent to the backend
         try {
             await registerCustomer({ customer_name, email, password })
-            //TODO decide what happens after a successful sign-up (e.g. log in, close the modal)
         } catch (error) {
+            // inputs are kept so the customer can fix and resubmit
             setNotice(error.message)
+            return
         }
+
+        // only reached once the real backend confirms registration.
+        // switching tabs resets the form (key={mode}), so the password isn't kept.
+        // the customer is NOT logged in automatically.
+        setMode('login')
+        setNotice('Account created successfully! Please log in.')
+    }
+
+    async function handleLogin(form) {
+        const formData = new FormData(form)
+        const email = formData.get('email').trim()
+        const password = formData.get('password')
+
+        if (!email || !password) {
+            setNotice('Please enter your email and password.')
+            return
+        }
+
+        let customer
+        try {
+            customer = await loginCustomer({ email, password })
+        } catch (error) {
+            // inputs are kept so the customer can retry
+            setNotice(error.message)
+            return
+        }
+
+        // only reached once the backend has verified the login and created a session
+        onLoginSuccess(customer)
+        onClose()
     }
 
     function handleSubmit(event) {
         event.preventDefault()
         if (isLogin) {
-            setNotice('Accounts are coming soon! Logging in is not available yet.')
-            return
+            handleLogin(event.currentTarget)
+        } else {
+            handleSignUp(event.currentTarget)
         }
-        handleSignUp(event.currentTarget)
     }
 
     const isLogin = mode === 'login'

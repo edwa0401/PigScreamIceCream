@@ -7,7 +7,7 @@ import ItemDetails from '../components/ItemDetails.jsx'
 //! TEMPORARY DATA: local placeholder data until the FastAPI backend is available
 import { ALL_CATEGORIES, categories, menuItems } from '../data/menuItems.js'
 
-const Menu = () => {
+const Menu = ({ customer, onLoginSuccess }) => {
     const [selectedCategory, setSelectedCategory] = useState(ALL_CATEGORIES)
     const [selectedItem, setSelectedItem] = useState(null)
     const [isAuthOpen, setIsAuthOpen] = useState(false)
@@ -18,10 +18,17 @@ const Menu = () => {
             ? menuItems
             : menuItems.filter((item) => item.category === selectedCategory)
 
-    //TODO nobody can be logged in yet, so Add to Cart always asks the user to log in / sign up.
-    //TODO Nothing is actually added to the cart.
-    function handleAddToCart() {
-        setIsAuthOpen(true)
+    // unauthenticated customers are asked to log in / sign up first.
+    // `customer` is only set once the backend has verified a session, so until the
+    // auth endpoints exist this always opens AuthUser.
+    // eslint-disable-next-line no-unused-vars -- item/quantity are used once the cart API exists
+    function handleAddToCart(item, quantity) {
+        if (!customer) {
+            setIsAuthOpen(true)
+            return
+        }
+        //TODO add `quantity` of `item` to the cart once the cart API exists.
+        //TODO Nothing is actually added yet; do not show a success message until it is.
     }
 
     // useCallback keeps these stable so the modal's Escape listener isn't re-attached every render
@@ -50,7 +57,7 @@ const Menu = () => {
             {visibleItems.length === 0 && <p className="empty-message">No flavors in this category yet.</p>}
 
             {selectedItem && <ItemDetails item={selectedItem} onClose={closeDetails} />}
-            {isAuthOpen && <AuthUser onClose={closeAuth} />}
+            {isAuthOpen && <AuthUser onClose={closeAuth} onLoginSuccess={onLoginSuccess} />}
         </section>
     )
 }

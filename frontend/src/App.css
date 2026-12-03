@@ -225,6 +225,20 @@ input {
 	border-color: var(--color-cloud-violet);
 }
 
+/* Greeting + Log Out, only rendered when a verified customer is logged in */
+.header-account {
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	color: var(--color-cloud-white);
+	font-weight: 700;
+}
+
+.logout-btn {
+	padding: 6px 16px;
+	font-size: 0.95rem;
+}
+
 /* ---------- Cart panel ---------- */
 
 .cart-panel {
