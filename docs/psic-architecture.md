@@ -8,7 +8,7 @@
 |---|---|---|
 | Frontend | React, Vite, JavaScript, HTML, CSS | Build the frontend and serve its static files from **Amazon S3 through CloudFront** |
 | Backend / API | Python, FastAPI | Run the API on **Amazon EC2** |
-| Database | PostgreSQL | Host the database on **Amazon RDS** |
+| Database | PostgreSQL | Host the database directly on EC2 |
 | Source control | Git, GitHub | Maintain the shared repository |
 | CI/CD | GitHub Actions | Automate builds/deployments when the workflow is implemented; `.github/workflows/auto-deploy.yml` is currently a placeholder |
 
