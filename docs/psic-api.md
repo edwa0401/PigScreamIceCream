@@ -7,6 +7,8 @@ Record **implemented** FastAPI endpoints here as they are created. Harshini can 
 | Method | Path | Purpose | Request | Successful response |
 |---|---|---|---|---|
 | `GET` | `/health` | Check whether the API is running | None | `200 OK` with `{"status": "ok"}` |
+| `POST` | `/api/auth/register` | Register a new user | User registration data | `201 Created` with user data (should be a JSON object) |
+
 
 The health-check endpoint is currently defined in `backend/main.py`.
 

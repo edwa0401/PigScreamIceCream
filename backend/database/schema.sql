@@ -1,6 +1,6 @@
 --! ATTENTION!!! DESTRUCTIVE COMMAND
 -- must be run with psql in the terminal using:
--- sudo -u postgres psql -d postgres -v ON_ERROR_STOP=1 < backend/database/schema.sql
+-- sudo -u postgres 
 
 
 \set ON_ERROR_STOP on

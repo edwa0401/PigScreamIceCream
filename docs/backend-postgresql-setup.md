@@ -276,6 +276,13 @@ File location:
 backend/.env
 ```
 
+Each team member must add a `JWT_SECRET_KEY` value in their `backend/.env` in order to work with the database locally. This is not saved on GitHub, so will not be copied during a `clone` or `pull`.
+
+```
+# Secret Key for JWT
+JWT_SECRET_KEY= thisIsTheValueOfMyJwtKey
+```
+
 Database connection URL:
 
 ```env
