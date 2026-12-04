@@ -26,3 +26,20 @@ psycopg[binary]
 # Python-dotenv - Loads environment variables from the .env file, including the database connection URL
 python-dotenv
 
+# 6. Pwdlib with Argon2
+# Securely hashes customer passwords before saving them in PostgreSQL.
+# Argon2 is the password-hashing algorithm.
+pwdlib[argon2]
+
+# 7. PyJWT
+# Creates and verifies JSON Web Tokens (JWTs).
+# Used to verify a customer's login session.
+PyJWT
+
+# 8. Email Validator
+# Validates email addresses submitted through the registration form.
+# Helps FastAPI reject incorrectly formatted email addresses.
+
+email-validator
+# Validates email addresses submitted through the registration form.
+# Helps FastAPI reject incorrectly formatted email addresses.
