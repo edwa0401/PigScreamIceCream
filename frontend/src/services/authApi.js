@@ -12,35 +12,46 @@
  * @param {string} registration.email - The email they want to use for their account.
  * @param {string} registration.password - Their chosen password; FastAPI must hash it before saving.
  * @returns {Promise<Object>} The backend's registration result once connected.
- * @throws {Error} If registration fails; currently always throws because the API is not connected.
+ * @throws {Error} If registration fails, with a message AuthUser.jsx can display.
  */
 
 // SIGNUP ENDPOINT
-// eslint-disable-next-line no-unused-vars -- params are used once the real request is implemented
+// Connected to FastAPI: POST /api/auth/register (see backend/main.py).
 export async function registerCustomer({ customer_name, email, password }) {
-    // PURPOSE:
-    // Send signup information to FastAPI so it can create a customer account.
-    //
-    // TODO (Harshini):
-    // Connect this function to your registration endpoint using a relative `/api/...` URL.
-    // Send JSON containing { customer_name, email, password } from AuthUser.jsx.
-    // FastAPI should validate the information, hash the password, and save the
-    // customer in `public.customer_info`.
-    // Do not send customer_id, registration_date, password_hash, or confirmPassword.
-    // On success, return the backend's response. AuthUser.jsx will show a
-    // success message and switch to the Log In tab.
-    //
-    // ERRORS:
-    // If the email already exists, FastAPI should return HTTP 409 Conflict.
-    // Translate that into: new Error('This email is already registered.')
-    // For other failures, throw a clear, user-friendly Error.
-    // AuthUser.jsx already displays errors without closing the form.
-    //
-    // DOCS:
-    // Document the registration endpoint, request fields, response, and error
-    // codes in docs/psic-api.md.
+    let response
+    try {
+        response = await fetch('/api/auth/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ customer_name, email, password }),
+        })
+    } catch {
+        // fetch only throws when the server can't be reached at all
+        throw new Error('Unable to reach the server. Please try again later.')
+    }
 
-    throw new Error('Accounts are coming soon! Signing up is not available yet.')
+    if (response.ok) {
+        // 201 Created: { message, customer: { customer_id, customer_name, email } }
+        return response.json()
+    }
+
+    if (response.status === 409) {
+        throw new Error('This email is already registered.')
+    }
+
+    if (response.status === 422) {
+        // FastAPI validation error: turn the first problem into a readable message
+        const body = await response.json().catch(() => null)
+        const field = body?.detail?.[0]?.loc?.at(-1)
+        const messages = {
+            customer_name: 'Please enter a name (50 characters max).',
+            email: 'Please enter a valid email address (150 characters max).',
+            password: 'Password must be 8 to 128 characters.',
+        }
+        throw new Error(messages[field] ?? 'Please check your information and try again.')
+    }
+
+    throw new Error('Registration is temporarily unavailable. Please try again.')
 }
 
 
