@@ -1,6 +1,8 @@
 from fastapi import FastAPI,HTTPException 
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, EmailStr, Field
+from typing import Annotated
+
+from pydantic import BaseModel, EmailStr, Field, StringConstraints
 from sqlalchemy.exc import SQLAlchemyError
 
 from database import test_db_connection
@@ -18,8 +20,12 @@ class CustomerRegistration(BaseModel):
     FastAPI automatically validates these fields before registration.
     """
 
-    customer_name: str = Field(min_length=1, max_length=50)
-    email: EmailStr
+    # Trim spaces BEFORE checking length, so a name of only spaces is rejected.
+    customer_name: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=50)
+    ]
+    # Match the 150-character limit of customer_info.email in PostgreSQL.
+    email: Annotated[EmailStr, Field(max_length=150)]
     password: str = Field(min_length=8, max_length=128)
 
 
@@ -114,3 +120,20 @@ def get_api_message():
     return {
         "message": "Hello from PigScream FastAPI backend!"
     }
+
+
+# ==========================================
+# Serve the built React site (production only)
+# ==========================================
+# When frontend/dist exists (after `npm run build`), FastAPI serves the website
+# itself, so one server hosts both the site and the /api routes.
+# This block must stay LAST so the API routes above take priority.
+
+from pathlib import Path
+
+from fastapi.staticfiles import StaticFiles
+
+FRONTEND_DIST = Path(__file__).resolve().parent.parent / "frontend" / "dist"
+
+if FRONTEND_DIST.is_dir():
+    app.mount("/", StaticFiles(directory=FRONTEND_DIST, html=True), name="frontend")

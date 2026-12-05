@@ -225,7 +225,12 @@ def register_customer(
 
             return dict(new_customer)
 
-    except IntegrityError:
+    except IntegrityError as error:
         # Handle a duplicate email if two registration requests
         # attempt to create the same account at the same time.
-        return None
+        # Only email uniqueness counts as "already registered";
+        # any other constraint failure is re-raised as a real error.
+        constraint = getattr(getattr(error.orig, "diag", None), "constraint_name", "")
+        if constraint in ("uq_customer_info_email", "uq_customer_info_email_lower"):
+            return None
+        raise
